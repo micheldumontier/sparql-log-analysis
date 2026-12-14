@@ -18,7 +18,6 @@ dependencies = [
     "requests",
     "pandas",
     "rdflib",
-    "swifter",
     "python-dotenv",
 ]
 

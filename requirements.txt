@@ -2,5 +2,4 @@ tqdm
 requests
 pandas
 rdflib
-swifter
 python-dotenv

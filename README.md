@@ -1,6 +1,15 @@
 # sparql-log-analysis
 Project to extract and analyze SPARQL log files
 
+## Data
+
+The script analyses the Bio2RDF SPARQL query logs (January 2019 to July 2021,
+3,868,246 queries from 32 public endpoints), published on Zenodo:
+
+> Dumontier, M. (2026). *Bio2RDF SPARQL query logs, January 2019 to July 2021* (Version 1.0) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25190645
+
+The script downloads the file (63 MB, gzipped CSV) automatically and verifies its checksum.
+
 ## Install
 
 Create and activate virtual environment
@@ -23,7 +32,7 @@ DATA_FOLDER=./data
 
 ## Run
 
-The script downloads the Bio2RDF SPARQL logs (01/2019–07/2021, about 1.7 GB), removes
+The script downloads the Bio2RDF SPARQL logs from Zenodo, removes
 HTTP parameters, aggregates identical queries, then parses each distinct query with
 rdflib and writes `bio2rdf-sparql-log-results.csv` (query, translated query, status)
 to the data folder.

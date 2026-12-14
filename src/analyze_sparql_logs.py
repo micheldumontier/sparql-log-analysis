@@ -1,12 +1,11 @@
 import argparse
+import hashlib
 import os
 import re
-import shutil
 import time
 from dotenv import load_dotenv
 
 import pandas as pd
-import swifter
 import requests
 from rdflib.plugins.sparql.algebra import (
     translateAlgebra,
@@ -59,46 +58,50 @@ class SparqlAnalysis:
         self.df_results_pkl_filename = f"{self.data_folder}/bio2rdf-sparql-log-results.df.pkl"
         self.df_results_csv_filename = f"{self.data_folder}/bio2rdf-sparql-log-results.csv"
 
-    def downloadRemoteFile(self, remote_file_path, local_folder, local_file_name):
+    def downloadRemoteFile(self, remote_file_path, local_filename, md5=None):
+        """Download to local_filename, verifying the MD5 checksum if given."""
         try:
-            os.makedirs(local_folder, exist_ok=True)
-            try:
-                with requests.get(remote_file_path, stream=True) as r:
-                    local_filename = f"{local_folder}/{local_file_name}"
-                    with open(local_filename, "wb") as f:
-                        shutil.copyfileobj(r.raw, f)
-                    print(f"Downloaded {remote_file_path} to {local_filename}")
-            except requests.exceptions.RequestException as e:
+            os.makedirs(os.path.dirname(local_filename) or ".", exist_ok=True)
+            digest = hashlib.md5()
+            with requests.get(remote_file_path, stream=True, timeout=60) as r:
                 r.raise_for_status()
-                raise SystemExit(e)
+                with open(local_filename + ".part", "wb") as f:
+                    for block in r.iter_content(chunk_size=1 << 20):
+                        f.write(block)
+                        digest.update(block)
+            if md5 and digest.hexdigest() != md5:
+                raise ValueError(f"checksum mismatch: got {digest.hexdigest()}, expected {md5}")
+            os.replace(local_filename + ".part", local_filename)
+            print(f"Downloaded {remote_file_path} to {local_filename}")
             return True
-        except Exception:
-            print(f"Error in downloading {remote_file_path}")
+        except Exception as e:
+            print(f"Error downloading {remote_file_path}: {e}")
             return False
 
     def getBio2RDFLogs(self):
-        filename = "bio2rdf_sparql_logs_processed_01-2019_to_07-2021.csv"
-        remote_file_path = f"https://download.dumontierlab.com/bio2rdf/logs/{filename}"
+        # Bio2RDF SPARQL query logs, 2019-01 to 2021-07, cleaned of spam and attack probes.
+        # Zenodo record: https://doi.org/10.5281/zenodo.25190645
+        filename = "bio2rdf_sparql_logs_01-2019_to_07-2021.cleaned.csv.gz"
+        remote_file_path = f"https://zenodo.org/records/25190645/files/{filename}?download=1"
+        md5 = "af45c9906c2355d944c1b51e041723a9"
 
         if os.path.exists(self.df_pkl_filename) is True:
             self.df = pd.read_pickle(self.df_pkl_filename)
             return True
 
-        print(f"Downloading {remote_file_path}")
-        if (
-            self.downloadRemoteFile(remote_file_path, self.data_folder, filename)
-            is not True
-        ):
-            return False
-
-        # read CSV into dataframe
         local_file = f"{self.data_folder}/{filename}"
-        self.df = pd.read_csv(local_file, lineterminator="\n", dtype=str)
-        self.df.columns = ["query", "domain", "agent", "timestamp"]
+        if not os.path.exists(local_file):
+            print(f"Downloading {remote_file_path}")
+            if self.downloadRemoteFile(remote_file_path, local_file, md5) is not True:
+                return False
+
+        # read the gzipped CSV (header: query, domain, agent, timestamp) into a dataframe
+        self.df = pd.read_csv(local_file, dtype=str, keep_default_na=False)
 
         # save as DF
         self.df.to_pickle(self.df_pkl_filename)
         print(f"saved {filename} as {self.df_pkl_filename}")
+        return True
 
     def filter4SPARQLKeywords(self, text):
         keywords = ["select", "insert", "construct", "ask"]
@@ -108,26 +111,23 @@ class SparqlAnalysis:
                 return t
         return ""
 
+    # HTTP parameters that were incorrectly included in the logged query text
+    HTTP_PARAMS = [
+        "&format",
+        "&timeout",
+        "&debug",
+        "&run",
+        "&maxrows",
+        "&infer",
+        "&output",
+        "&results",
+        "&default-graph-uri",
+    ]
+    HTTP_PARAMS_RE = "(" + "|".join(re.escape(p) for p in HTTP_PARAMS) + ").*"
+
     def removeHTTPparams(self, text):
-        # remove the HTTP parameters that are incorrectly included from the source data file
-        params = [
-            "&format",
-            "&timeout",
-            "&debug",
-            "&run",
-            "&maxrows",
-            "&infer",
-            "&output",
-            "&results",
-            "&default-graph-uri",
-        ]
-
-        # Regular expression to find any of the keywords in the query
-        regex = "|".join(re.escape(param) for param in params)
-
-        # Remove the matched part of the query and everything after it
-        result = re.sub(rf"({regex}).*", "", text)
-        return result
+        # Remove the first HTTP parameter and everything after it on the same line
+        return re.sub(self.HTTP_PARAMS_RE, "", text)
 
     def aggregateQueries(self):
         # aggregate the queries and get their frequency
@@ -135,9 +135,8 @@ class SparqlAnalysis:
             self.df_agg = pd.read_pickle(self.df_agg_pkl_filename)
             return True
 
-        tqdm.pandas()
-        # self.df['query'] = self.df['query'].swifter.apply(self.filter4SPARQLKeywords)
-        self.df["query"] = self.df["query"].swifter.apply(self.removeHTTPparams)
+        # vectorised equivalent of removeHTTPparams over the whole column
+        self.df["query"] = self.df["query"].str.replace(self.HTTP_PARAMS_RE, "", regex=True)
 
         self.df_agg = self.df.groupby("query", as_index=False).size()
 
@@ -197,7 +196,8 @@ if __name__ == "__main__":
     args = argParser.parse_args()
 
     s = SparqlAnalysis(args.dir)
-    s.getBio2RDFLogs()
+    if not s.getBio2RDFLogs():
+        raise SystemExit(1)
     s.aggregateQueries()
     print(f"loaded {len(s.df_agg)} distinct queries")
     s.process_all_queries(limit=args.limit, num_workers=args.workers)
