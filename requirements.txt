@@ -1,10 +1,6 @@
-datetime
-asyncio
-tdqm
+tqdm
 requests
-regex
 pandas
 rdflib
-argparse
 swifter
 python-dotenv

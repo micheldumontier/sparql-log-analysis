@@ -7,24 +7,19 @@ version = "0.0.1"
 name = "sparql-analysis"
 description = "A project to analyze SPARQL queries"
 readme = "README.md"
-requires-python = ">=3.7"
+requires-python = ">=3.9"
 keywords = ["SPARQL","QUERY LOGS"]
 license = {file = "LICENSE.txt"}
 classifiers = [
     "Programming Language :: Python :: 3",
 ]
 dependencies = [
-    "datetime",
-    "asyncio",
-    "tdqm",
+    "tqdm",
     "requests",
-    "regex",
     "pandas",
     "rdflib",
-    "argparse",
     "swifter",
-    "rdflib",
-    "python-dotenv"
+    "python-dotenv",
 ]
 
 [tool.ruff]
@@ -50,4 +45,5 @@ fmt = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/foo"]
+only-include = ["src/analyze_sparql_logs.py"]
+sources = ["src"]

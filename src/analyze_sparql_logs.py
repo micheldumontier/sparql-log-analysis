@@ -1,5 +1,4 @@
 import argparse
-import asyncio
 import os
 import re
 import shutil
@@ -18,29 +17,47 @@ from rdflib.plugins.sparql.parser import parseQuery
 
 # from rdflib.plugins.sparql.parserutils import CompValue
 
-from tqdm.asyncio import tqdm_asyncio
-from tqdm.asyncio import tqdm
+from tqdm import tqdm
+from concurrent.futures import ProcessPoolExecutor
+
+
+# Module-level so it can run in worker processes. rdflib's SPARQL parser (pyparsing)
+# is not thread-safe, so queries are parsed in separate processes, not threads.
+def parse_sparql_query(query):
+    try:
+        # silence the print statements. issue raised on github
+        # temp_stdout = open(os.devnull, "w")
+        # stdout = sys.stdout
+
+        parsed = parseQuery(query)
+        algebra = translateQuery(parsed)
+
+        # pprintAlgebra(algebra)
+        translated = translateAlgebra(algebra)
+
+        # sys.stdout = stdout
+
+        # return query, algebra, translated
+        return query, translated, "success"
+    except Exception as e:
+        return query, "", f"error {e}"
 
 
 class SparqlAnalysis:
-    def __init__(self):
+    def __init__(self, data_folder=None):
         self.df = None
         self.df_agg = None
-        self.setPaths()
+        self.setPaths(data_folder)
 
-    def setPaths(self):
-        argParser.parse_args()
-        if os.environ["DATA_FOLDER"]:
-            self.data_folder = os.environ["DATA_FOLDER"]
-        else:
-            self.data_folder = "./data"
+    def setPaths(self, data_folder=None):
+        # precedence: explicit argument, then DATA_FOLDER env variable, then ./data
+        self.data_folder = data_folder or os.environ.get("DATA_FOLDER") or "./data"
         os.makedirs(self.data_folder, exist_ok=True)
 
         self.df_pkl_filename = f"{self.data_folder}/bio2rdf-sparql-log.df.pkl"
         self.df_agg_pkl_filename = f"{self.data_folder}/bio2rdf-sparql-log-agg.df.pkl"
-        self.df_results_pkl_filename = (
-            f"{self.data_folder}/bio2rdf-sparql-log-results-5000.df.pkl"
-        )
+        self.df_results_pkl_filename = f"{self.data_folder}/bio2rdf-sparql-log-results.df.pkl"
+        self.df_results_csv_filename = f"{self.data_folder}/bio2rdf-sparql-log-results.csv"
 
     def downloadRemoteFile(self, remote_file_path, local_folder, local_file_name):
         try:
@@ -64,7 +81,7 @@ class SparqlAnalysis:
         remote_file_path = f"https://download.dumontierlab.com/bio2rdf/logs/{filename}"
 
         if os.path.exists(self.df_pkl_filename) is True:
-            s.df = pd.read_pickle(self.df_pkl_filename)
+            self.df = pd.read_pickle(self.df_pkl_filename)
             return True
 
         print(f"Downloading {remote_file_path}")
@@ -115,7 +132,7 @@ class SparqlAnalysis:
     def aggregateQueries(self):
         # aggregate the queries and get their frequency
         if os.path.exists(self.df_agg_pkl_filename) is True:
-            s.df_agg = pd.read_pickle(self.df_agg_pkl_filename)
+            self.df_agg = pd.read_pickle(self.df_agg_pkl_filename)
             return True
 
         tqdm.pandas()
@@ -129,55 +146,31 @@ class SparqlAnalysis:
 
         return True
 
-    def parseSPARQLquery(self, query):
-        try:
-            # silence the print statements. issue raised on github
-            # temp_stdout = open(os.devnull, "w")
-            # stdout = sys.stdout
-
-            parsed = parseQuery(query)
-            algebra = translateQuery(parsed)
-
-            # pprintAlgebra(algebra)
-            translated = translateAlgebra(algebra)
-
-            # sys.stdout = stdout
-
-            # return query, algebra, translated
-            return query, translated, "success"
-        except Exception as e:
-            return query, "", f"error {e}"
-
-    def process_all_queries(self):
+    def process_all_queries(self, limit=None, num_workers=16):
         if self.df_agg is None:
             if os.path.exists(self.df_agg_pkl_filename) is True:
                 self.df_agg = pd.read_pickle(self.df_agg_pkl_filename)
 
-        df = self.df_agg
-        df = self.df_agg[:50].copy() # for testing
+        df = self.df_agg if limit is None else self.df_agg[:limit]
 
         queries = df["query"].values.tolist()
-        print(f"got query list {len(queries)}")
-        
-        
-        # #from tqdm import tqdm as t
+        print(f"parsing {len(queries)} queries with {num_workers} workers")
 
-        # Number of workers (adjust based on your system)
-        num_workers = 16
-
-        # Run the function concurrently with workers
-        from concurrent.futures import ThreadPoolExecutor, as_completed
-        with ThreadPoolExecutor(max_workers=num_workers) as executor:
-            futures = {executor.submit(self.parseSPARQLquery, query): query for query in queries}
-
-            # Use tqdm to display progress as tasks complete
-            results = []
-            for future in tqdm(as_completed(futures), total=len(futures), desc="Processing queries"):
-                results.append(future.result())
+        # Parse the queries in parallel worker processes
+        with ProcessPoolExecutor(max_workers=num_workers) as executor:
+            results = list(
+                tqdm(
+                    executor.map(parse_sparql_query, queries, chunksize=64),
+                    total=len(queries),
+                    desc="Processing queries",
+                )
+            )
 
         df = pd.DataFrame(results, columns=["query", "translated", "status"])
-        df.to_csv("bio2rdf-sparql-log-results-5000.csv", index=False)
+        df.to_csv(self.df_results_csv_filename, index=False)
         df.to_pickle(self.df_results_pkl_filename)
+        n_ok = (df["status"] == "success").sum()
+        print(f"parsed {n_ok}/{len(df)} queries; saved {self.df_results_csv_filename}")
 
         return True
 
@@ -193,18 +186,21 @@ if __name__ == "__main__":
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     argParser.add_argument(
-        "-w", "--dir", default="./data", help="Directory to download files into"
+        "-w", "--dir", default=None, help="Data directory (default: $DATA_FOLDER, or ./data)"
     )
+    argParser.add_argument(
+        "-n", "--limit", type=int, default=None, help="Only parse the first N distinct queries (for testing)"
+    )
+    argParser.add_argument(
+        "-j", "--workers", type=int, default=16, help="Number of parallel workers"
+    )
+    args = argParser.parse_args()
 
-    s = SparqlAnalysis()
+    s = SparqlAnalysis(args.dir)
     s.getBio2RDFLogs()
     s.aggregateQueries()
-    print("loaded queries" )
-    s.process_all_queries()
-    #asyncio.run(s.process_all_queries())
-
-    # filename = f"/data/sparql-logs/bio2rdf-sparql-log-results-5000.df.pkl"
-    # df = pd.read_pickle(filename)
+    print(f"loaded {len(s.df_agg)} distinct queries")
+    s.process_all_queries(limit=args.limit, num_workers=args.workers)
 
     elapsed = time.perf_counter() - t_init
     print(f"{__file__} executed in {elapsed:0.2f} seconds.")
