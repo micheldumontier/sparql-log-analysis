@@ -7,6 +7,7 @@ import time
 from dotenv import load_dotenv
 
 import pandas as pd
+import swifter
 import requests
 from rdflib.plugins.sparql.algebra import (
     translateAlgebra,
@@ -128,7 +129,7 @@ class SparqlAnalysis:
 
         return True
 
-    async def parseSPARQLquery(self, query):
+    def parseSPARQLquery(self, query):
         try:
             # silence the print statements. issue raised on github
             # temp_stdout = open(os.devnull, "w")
@@ -143,25 +144,39 @@ class SparqlAnalysis:
             # sys.stdout = stdout
 
             # return query, algebra, translated
-            return query, "", translated
-        except Exception:
-            return query, "", ""
+            return query, translated, "success"
+        except Exception as e:
+            return query, "", f"error {e}"
 
-    async def process_all_queries(self):
+    def process_all_queries(self):
         if self.df_agg is None:
             if os.path.exists(self.df_agg_pkl_filename) is True:
                 self.df_agg = pd.read_pickle(self.df_agg_pkl_filename)
 
         df = self.df_agg
-        # df = self.df_agg[:5000].copy() # for testing
+        df = self.df_agg[:50].copy() # for testing
 
         queries = df["query"].values.tolist()
+        print(f"got query list {len(queries)}")
+        
+        
+        # #from tqdm import tqdm as t
 
-        tasks = [self.parseSPARQLquery(query) for query in queries]
-        results = await tqdm_asyncio.gather(*tasks)
-        # @todo progress bar does not correctly work
+        # Number of workers (adjust based on your system)
+        num_workers = 16
 
-        df = pd.DataFrame(results, columns=["query", "algebra", "translated"])
+        # Run the function concurrently with workers
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+        with ThreadPoolExecutor(max_workers=num_workers) as executor:
+            futures = {executor.submit(self.parseSPARQLquery, query): query for query in queries}
+
+            # Use tqdm to display progress as tasks complete
+            results = []
+            for future in tqdm(as_completed(futures), total=len(futures), desc="Processing queries"):
+                results.append(future.result())
+
+        df = pd.DataFrame(results, columns=["query", "translated", "status"])
+        df.to_csv("bio2rdf-sparql-log-results-5000.csv", index=False)
         df.to_pickle(self.df_results_pkl_filename)
 
         return True
@@ -171,7 +186,7 @@ if __name__ == "__main__":
     project = "sparql-logs"
     load_dotenv()
 
-    s = time.perf_counter()
+    t_init = time.perf_counter()
     argParser = argparse.ArgumentParser(
         prog="SPARQL Log Analysis Tool",
         description="For the analysis of SPARQL logs",
@@ -184,10 +199,12 @@ if __name__ == "__main__":
     s = SparqlAnalysis()
     s.getBio2RDFLogs()
     s.aggregateQueries()
-    asyncio.run(s.process_all_queries())
+    print("loaded queries" )
+    s.process_all_queries()
+    #asyncio.run(s.process_all_queries())
 
     # filename = f"/data/sparql-logs/bio2rdf-sparql-log-results-5000.df.pkl"
     # df = pd.read_pickle(filename)
 
-    elapsed = time.perf_counter() - s
+    elapsed = time.perf_counter() - t_init
     print(f"{__file__} executed in {elapsed:0.2f} seconds.")

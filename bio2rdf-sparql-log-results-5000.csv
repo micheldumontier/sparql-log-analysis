@@ -1,0 +1,453 @@
+query,translated,status
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0000324> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0000324> <> ?object.},success
+"
+
+ PREFIX dv: <http://bio2rdf.org/drugbank_vocabulary:>
+ PREFIX dct: <http://purl.org/dc/terms/>
+
+ SELECT distinct ?enzyme_name ?drug_name 
+ {
+  ?s a dv:Enzyme-Relation .
+  ?s dv:enzyme/dct:title ?enzyme_name .
+  ?s dv:drug/dct:title ?drug_name .
+  ?s dv:action dv:substrate .
+ } 
+",SELECT DISTINCT ?enzyme_name ?drug_name{?s <http://bio2rdf.org/drugbank_vocabulary:action> <http://bio2rdf.org/drugbank_vocabulary:substrate>.?s <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://bio2rdf.org/drugbank_vocabulary:Enzyme-Relation>.?s <http://bio2rdf.org/drugbank_vocabulary:drug>/<http://purl.org/dc/terms/title> ?drug_name.?s <http://bio2rdf.org/drugbank_vocabulary:enzyme>/<http://purl.org/dc/terms/title> ?enzyme_name.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0000767> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0000767> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0000026> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0000026> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0000853> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0000853> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0000852> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0000852> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0000916> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0000916> <> ?object.},success
+"
+                        ASK WHERE {?S ?P ?O .}
+                    ",,success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0001039> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0001039> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0000325> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0000325> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0001082> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0001082> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0000956> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0000956> <> ?object.},success
+"
+                    ASK WHERE {?S ?P ?O .}
+                ",,success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0001124> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0001124> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0001100> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0001100> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0001913> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0001913> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0000749> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0000749> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0002207> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0002207> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0000890> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0000890> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0002216> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0002216> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0001072> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0001072> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0001104> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0001104> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE000324> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE000324> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0002450> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0002450> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0003475> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0003475> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0003474> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0003474> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0003600> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0003600> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0003613> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0003613> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0003615> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0003615> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0002196> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0002196> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0003617> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0003617> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0003616> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0003616> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0004796> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0004796> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:DB00250> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:DB00250> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0002198> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0002198> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0002224> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0002224> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0003614> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0003614> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:DB00466> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:DB00466> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0004810> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0004810> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0000453> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0000453> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0002212> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0002212> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0000205> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0000205> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0000246> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0000246> <> ?object.},success
+"
+
+ PREFIX dv: <http://bio2rdf.org/drugbank_vocabulary:>
+ PREFIX dct: <http://purl.org/dc/terms/>
+
+ SELECT distinct ?enzyme_name ?drug_name 
+ {
+  ?s a dv:Enzyme-Relation .
+  ?s dv:enzyme ?enzyme_name .
+  ?s dv:drug ?drug_name .
+  ?s dv:action dv:substrate .
+ } 
+",SELECT DISTINCT ?enzyme_name ?drug_name{?s <http://bio2rdf.org/drugbank_vocabulary:action> <http://bio2rdf.org/drugbank_vocabulary:substrate>.?s <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://bio2rdf.org/drugbank_vocabulary:Enzyme-Relation>.?s <http://bio2rdf.org/drugbank_vocabulary:drug> ?drug_name.?s <http://bio2rdf.org/drugbank_vocabulary:enzyme> ?enzyme_name.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0000486> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0000486> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0000250> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0000250> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0000546> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0000546> <> ?object.},success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0000014> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0000014> <> ?object.},success
+"
+
+ PREFIX dv: <http://bio2rdf.org/drugbank_vocabulary:>
+ PREFIX dct: <http://purl.org/dc/terms/>
+
+ SELECT distinct ?enzyme_name ?drug_name 
+ {
+  ?s a dv:Enzyme-Relation .
+  ?s dv:enzyme/dct:title ?enzyme_name .
+  ?s dv:drug/dct:title ?drug_name .
+  ?s dv:action dv:substrate .
+ } 
+ LIMIT 100
+
+",SELECT DISTINCT ?enzyme_name ?drug_name{?s <http://bio2rdf.org/drugbank_vocabulary:action> <http://bio2rdf.org/drugbank_vocabulary:substrate>.?s <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://bio2rdf.org/drugbank_vocabulary:Enzyme-Relation>.?s <http://bio2rdf.org/drugbank_vocabulary:drug>/<http://purl.org/dc/terms/title> ?drug_name.?s <http://bio2rdf.org/drugbank_vocabulary:enzyme>/<http://purl.org/dc/terms/title> ?enzyme_name.}OFFSET 0 LIMIT 100,success
+"
+                  SELECT DISTINCT (<> as ?predicate) ?object
+                  WHERE
+                  {
+
+                    <http://bio2rdf.org/drugbank:BE0000647> <> ?object.
+
+                  }
+                ",SELECT DISTINCT (<> as ?predicate) ?object{<http://bio2rdf.org/drugbank:BE0000647> <> ?object.},success

@@ -16,6 +16,13 @@ pip install -e .
 ```
 
 
+Add an .env file
+```bash
+DATA_FOLDER=./data
+```
+
+
+
 With hatch
 ```bash
 hatch run python src/analyze_sparql_logs.py

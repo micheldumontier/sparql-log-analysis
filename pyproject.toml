@@ -48,3 +48,6 @@ post-install-commands = [
 fmt = [
     "pre-commit run --all --all-files",
 ]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/foo"]
